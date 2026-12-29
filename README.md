@@ -1,238 +1,272 @@
+# EdgeVision – AI-Powered Traffic Analytics
 
-# 🚦 EdgeVision — AI-Powered Traffic Analytics
+An AI-powered computer vision project that detects, tracks, and analyzes vehicles in traffic videos using YOLO11 and ByteTrack. It provides vehicle-counting analytics, traffic movement information, model evaluation, and an interactive Streamlit dashboard.
 
-**Computer Vision | Object Detection | Multi-Object Tracking | Traffic Analytics**
+## Project Overview
 
-EdgeVision is a computer vision-based traffic analytics system that detects, tracks, and counts vehicles from recorded traffic videos. It combines YOLO11s, ByteTrack, and OpenCV to analyse vehicle movement and generate traffic statistics through an interactive Streamlit dashboard.
+EdgeVision uses object detection and multi-object tracking to analyze traffic footage and extract useful vehicle statistics.
 
----
+The project focuses on:
 
-## 📌 Project Overview
+- Detecting cars, motorcycles, buses, and trucks.
+- Tracking detected vehicles across video frames.
+- Counting vehicles crossing a virtual line.
+- Analyzing vehicle counts by category.
+- Evaluating predicted counts against manually prepared ground-truth data.
+- Visualizing traffic analytics through an interactive dashboard.
 
-Monitoring vehicle movement manually is time-consuming and difficult to scale.
+**Important:** This is a CPU-based offline prototype, not a real-time traffic monitoring system.
 
-EdgeVision explores how computer vision can automate parts of this process by:
+## Key Features
 
-- Detecting vehicles in traffic footage.
-- Tracking vehicles across consecutive video frames.
-- Counting vehicles crossing a virtual detection line.
-- Analysing vehicle categories and movement direction.
-- Generating structured analytics for visualisation.
+### 1. Vehicle Detection
+- Uses pretrained YOLO11s for vehicle detection.
+- Identifies supported vehicle categories.
+- Draws bounding boxes and class labels around detected vehicles.
 
-The system processes recorded traffic videos and presents the results in a dashboard.
+### 2. Vehicle Tracking
+- Uses ByteTrack for multi-object tracking.
+- Assigns tracking IDs to detected vehicles.
+- Maintains vehicle identities across consecutive frames where possible.
 
-## 🎯 Key Capabilities
+### 3. Vehicle Counting
+- Implements virtual-line crossing detection.
+- Counts vehicles crossing the configured counting line.
+- Maintains category-wise vehicle counts.
 
-| Feature | Implementation |
-|---|---|
-| Vehicle Detection | YOLO11s |
-| Object Tracking | ByteTrack |
-| Video Processing | OpenCV |
-| Vehicle Counting | Virtual line-crossing logic |
-| Vehicle Categories | Car, motorcycle, bus, truck |
-| Analytics | Python and Pandas |
-| Visualisation | Streamlit and Plotly |
-| Evaluation | Comparison with manually verified counts |
+### 4. Traffic Analytics
+- Calculates vehicle counts by category.
+- Exports analytics to CSV files.
+- Provides a basic traffic-density classification using visible vehicle counts.
 
-## 🧠 System Architecture
+### 5. Model Evaluation
+- Compares predicted vehicle counts against manually prepared ground-truth counts.
+- Calculates absolute counting errors.
+- Displays count agreement for evaluation.
+
+### 6. Interactive Dashboard
+- Built using Streamlit and Plotly.
+- Displays vehicle-count statistics and charts.
+- Presents model evaluation results.
+- Shows traffic movement and processing information.
+
+## System Architecture
 
 ```mermaid
 flowchart TD
-    A[Traffic Video Input] --> B[OpenCV Frame Processing]
+    A[Traffic Video Input] --> B[Frame Extraction]
     B --> C[YOLO11s Vehicle Detection]
     C --> D[ByteTrack Object Tracking]
-    D --> E[Vehicle Classification]
-    E --> F[Virtual Line Crossing]
-    F --> G[Vehicle Counting]
-    G --> H[CSV Analytics]
+    D --> E[Virtual Line Crossing]
+    E --> F[Vehicle Counting]
+    F --> G[Traffic Analytics]
+    G --> H[CSV Export]
     H --> I[Streamlit Dashboard]
+    G --> J[Ground Truth Comparison]
+    J --> I
 ```
 
-## ⚙️ How It Works
+## Technology Stack
 
-**1. Video Processing**
+| Component | Technology |
+|---|---|
+| Programming Language | Python |
+| Object Detection | YOLO11s |
+| Object Tracking | ByteTrack |
+| Computer Vision | OpenCV |
+| Data Processing | Pandas |
+| Dashboard | Streamlit |
+| Data Visualization | Plotly |
+| Configuration | YAML |
+| Version Control | Git and GitHub |
 
-OpenCV reads the traffic video frame by frame and prepares frames for detection.
+## Project Workflow
 
-**2. Vehicle Detection**
+1. Load traffic video footage.
+2. Extract video frames using OpenCV.
+3. Detect vehicles using pretrained YOLO11s.
+4. Track detected objects using ByteTrack.
+5. Identify vehicles crossing the virtual counting line.
+6. Calculate vehicle counts by category.
+7. Export analytics to CSV files.
+8. Compare predictions with ground-truth counts.
+9. Visualize results through the Streamlit dashboard.
 
-A pretrained YOLO11s model identifies vehicle objects and generates bounding boxes.
+## Model Evaluation
 
-**3. Multi-Object Tracking**
+The project was evaluated using manually prepared ground-truth vehicle counts.
 
-ByteTrack associates detections across frames and assigns tracking IDs to help maintain object identities.
+### Test Video 2
 
-**4. Vehicle Counting**
+| Vehicle Category | Actual Count | Predicted Count | Absolute Error |
+|---|---:|---:|---:|
+| Cars | 11 | 11 | 0 |
+| Motorcycles | 19 | 7 | 12 |
+| Buses | 0 | 0 | 0 |
+| Trucks | 0 | 0 | 0 |
+| **Total** | **30** | **18** | **12** |
 
-A virtual line is placed across the road. The system checks vehicle positions across consecutive frames to identify line crossings and count vehicles.
+### Count Agreement
 
-**5. Analytics Generation**
+The project uses the following count-agreement metric:
 
-Vehicle counts and movement statistics are stored in CSV files using Pandas.
+$$
+\text{Agreement} =
+\left(1-\frac{\text{Total Absolute Error}}{\text{Actual Total Count}}\right)\times100
+$$
 
-**6. Dashboard Visualisation**
+For Test Video 2:
 
-Streamlit and Plotly display vehicle statistics, category distribution, movement information, and evaluation results.
+$$
+=\left(1-\frac{12}{30}\right)\times100
+=60\%
+$$
 
----
+This metric measures agreement between predicted and actual category-wise counts. It is not the same as detection precision, recall, or tracking accuracy.
 
-## 📊 Experimental Evaluation
+## Processing Performance
 
-Tested on a manually verified traffic video.
-
-| Vehicle Category | Actual | Predicted |
-|---|---:|---:|
-| Car | 11 | 11 |
-| Motorcycle | 19 | 7 |
-| Bus | 0 | 0 |
-| Truck | 0 | 0 |
-| **Total** | **30** | **18** |
-
-### Evaluation Summary
-
-| Metric | Result |
+| Metric | Test Video 2 |
 |---|---:|
-| Actual Vehicles | 30 |
-| Predicted Vehicles | 18 |
-| Absolute Count Error | 12 |
-| Count Agreement | 60% |
+| Video Duration | 14 seconds |
+| Processing Time | 207.74 seconds |
+| Processing Ratio | Approximately 14.84× video duration |
+| Hardware | Intel UHD Graphics |
+| Inference | CPU-based |
 
-Count agreement is calculated as:
+Processing performance is hardware-dependent. The current implementation processes footage offline and should not be described as real-time.
 
-`(1 - Sum of absolute per-class count errors / Actual total) × 100`
+## Dashboard Preview
 
-**Observation:** Car counting matched the manually verified count in this test. Motorcycle counting remains a limitation, particularly when motorcycles travel close together or become partially occluded.
+### Vehicle Detection and Analytics
 
-This is a count-level evaluation, not a substitute for detection precision, recall, or tracking metrics.
+![Dashboard Overview](screenshots/dashboard-overview.png)
 
----
+### Model Count Evaluation
 
-## 🖥️ Technology Stack
+![Model Evaluation](screenshots/model-evaluation.png)
 
-- **Programming:** Python
-- **Detection:** Ultralytics YOLO11s
-- **Tracking:** ByteTrack
-- **Computer Vision:** OpenCV
-- **Data Processing:** Pandas
-- **Dashboard:** Streamlit
-- **Visualisation:** Plotly
+### AI Processing Pipeline
 
-## 📁 Project Structure
+![Processing Pipeline](screenshots/processing-pipeline.png)
+
+## Project Structure
 
 ```text
 EdgeVision/
-│
-├── videos/
-│   ├── traffic.mp4
-│   └── traffic_test2.mp4
 │
 ├── outputs/
 │   ├── traffic_analytics.csv
 │   └── traffic_test2_analytics.csv
 │
-├── main.py
-├── yolo_detection.py
-├── tracking.py
-├── analytics.py
-├── line_counter.py
-├── dashboard.py
-├── custom_tracker.yaml
-├── ground_truth.csv
-├── ground_truth_test2.csv
-├── evaluation.py
-├── evaluation_test2.py
-├── requirements.txt
+├── screenshots/
+│   ├── dashboard-overview.png
+│   ├── model-evaluation.png
+│   └── processing-pipeline.png
+│
+├── videos/                 # Local input videos (not uploaded)
+│
+├── analytics.py            # Vehicle analytics
+├── custom_tracker.yaml     # ByteTrack configuration
+├── dashboard.py            # Streamlit dashboard
+├── evaluation.py           # Model evaluation
+├── evaluation_test2.py     # Second test evaluation
+├── ground_truth.csv        # Ground-truth data
+├── ground_truth_test2.csv  # Second test ground truth
+├── inspect_diagnostics.py  # Tracking diagnostics
+├── line_counter.py         # Virtual line counting
+├── main.py                 # Main application
+├── tracking.py             # Vehicle tracking
+├── yolo_detection.py       # YOLO vehicle detection
+├── requirements.txt        # Python dependencies
+├── .gitignore
 └── README.md
 ```
 
-## 🚀 Installation and Execution
+## Installation and Setup
 
-### Prerequisites
-
-- Python 3.10 or later
-- Git
-- A computer capable of running CPU-based inference
-
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/dharamsothmokshagna-maker/EdgeVision.git
 cd EdgeVision
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-### 3. Activate the environment
+### 3. Activate the Virtual Environment
 
-Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 4. Install dependencies
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Add traffic videos
+### 5. Add Input Videos
 
-Place your traffic video files inside the `videos/` folder and update the video path in the processing script when required.
+Place your traffic video files inside the local `videos/` directory.
 
-### 6. Run traffic analytics
+The video files are excluded from this GitHub repository, so users must provide their own input footage.
+
+### 6. Run the Application
+
+Run the main Python application:
 
 ```bash
-python line_counter.py
+python main.py
 ```
 
-### 7. Launch the dashboard
+Launch the analytics dashboard:
 
 ```bash
 streamlit run dashboard.py
 ```
 
-Open the local Streamlit URL displayed in the terminal.
+Open the local Streamlit URL displayed in your terminal, usually:
 
----
+```text
+http://localhost:8501
+```
 
-## ⚠️ Limitations
+## Limitations
 
-- Motorcycle undercounting occurs during close-proximity movement and occlusion.
-- Tracking IDs may become fragmented when objects disappear behind other vehicles.
-- Processing speed is limited by CPU inference.
-- Traffic density is based on a simple vehicle-count threshold, not a validated traffic-flow model.
-- A video-specific class correction is used for the tested footage and should not be treated as a general classification solution.
-- Evaluation currently covers a limited number of manually verified videos.
+- The system uses a pretrained YOLO11s model rather than a model trained from scratch.
+- CPU inference results in slow offline processing.
+- Motorcycle counting can be affected by occlusion, overlapping vehicles, and tracking ID fragmentation.
+- The second test video showed a significant motorcycle undercount.
+- Ground-truth counts were prepared manually.
+- The traffic-density classification is a simple vehicle-count heuristic and is not validated against actual road congestion.
+- A video-specific truck-to-car class correction was used during testing and is not a general-purpose vehicle classification solution.
+- The current implementation is a prototype and is not validated for deployment in real-world traffic infrastructure.
 
-## 🔭 Future Improvements
+## Future Improvements
 
-- Improve tracking robustness during occlusion.
-- Evaluate on a larger and more diverse traffic dataset.
-- Add vehicle speed estimation.
-- Support live camera feeds.
-- Improve inference speed using GPU acceleration.
-- Introduce standard detection and tracking evaluation metrics.
+- Improve motorcycle detection and tracking under occlusion.
+- Evaluate the system on more traffic videos and diverse road conditions.
+- Improve counting accuracy and tracking consistency.
+- Explore GPU acceleration for faster inference.
+- Develop more robust traffic-density estimation.
+- Extend evaluation with detection and tracking metrics.
 
----
+## Project Information
 
-## 👨‍💻 Project Information
-
-**Project:** EdgeVision — AI-Powered Traffic Analytics
+**Project Name:** EdgeVision – AI-Powered Traffic Analytics
 
 **Domain:** Machine Learning / Computer Vision
 
-**Project Type:** End-to-end computer vision prototype
+**Developer:** Dharamsoth Mokshagna
 
-**Model:** Pretrained YOLO11s
+**GitHub Repository:**  
+https://github.com/dharamsothmokshagna-maker/EdgeVision
 
-**Tracking Algorithm:** ByteTrack
-
-**Execution:** CPU-based video processing
-
-**Note:** The YOLO11s model is pretrained; this project focuses on integrating detection, tracking, vehicle-counting logic, analytics, and dashboard visualisation. The model was not trained from scratch.
-
+**License:** For educational and portfolio purposes.
