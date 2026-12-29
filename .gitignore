@@ -1,0 +1,26 @@
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Model weights
+*.pt
+*.onnx
+
+# Large video files
+videos/*.mp4
+videos/*.avi
+videos/*.mov
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
+
+# Debug outputs
+outputs/truck_debug/
+outputs/truck_debug_test2/
